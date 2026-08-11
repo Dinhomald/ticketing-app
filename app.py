@@ -16,11 +16,6 @@ app.secret_key = os.environ.get("FLASK_SECRET_KEY", "dev-only-change-me")
 VALID_STATUSES = ("open", "in_progress", "resolved")
 VALID_PRIORITIES = ("low", "medium", "high")
 
-# ---------------------------------------------------------------------------
-# Conexão com Lakebase — OAuth token rotativo (60 min), nunca senha estática.
-# Em produção (Databricks App), PGUSER = DATABRICKS_CLIENT_ID (service principal).
-# Em dev local, PGUSER = seu e-mail Databricks (databricks auth login).
-# ---------------------------------------------------------------------------
 w = WorkspaceClient()
 
 
@@ -53,10 +48,6 @@ pool = ConnectionPool(
     kwargs={"row_factory": dict_row},
 )
 
-
-# ---------------------------------------------------------------------------
-# Data access — SQL explícito, parametrizado (nunca f-string em query)
-# ---------------------------------------------------------------------------
 def list_tickets(status_filter: str | None = None):
     query = """
         SELECT t.ticket_id, t.title, t.status, t.priority, t.category,
@@ -146,13 +137,8 @@ def update_status(ticket_id: int, status: str):
 def delete_ticket(ticket_id: int):
     with pool.connection() as conn:
         with conn.cursor() as cur:
-            # ON DELETE CASCADE cuida das mensagens filhas
             cur.execute("DELETE FROM tickets WHERE ticket_id = %(id)s", {"id": ticket_id})
 
-
-# ---------------------------------------------------------------------------
-# Rotas
-# ---------------------------------------------------------------------------
 @app.route("/")
 def index():
     status_filter = request.args.get("status") or None

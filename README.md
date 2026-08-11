@@ -1,5 +1,13 @@
 # Support Ticketing System — Lakebase + Databricks Apps
 
+App publicado: https://ticketing-app-7474655499811878.aws.databricksapps.com
+
+## Screenshots
+
+![Lista de tickets](screenshots/app.png)
+![Tickets no Lakebase](screenshots/Lakebase_tickets_Screenshot.png)
+![Mensagens de um ticket no Lakebase](screenshots/Lakebase_ticket_messages_Screenshot.png)
+
 ## Estrutura
 ```
 ticketing-app/
@@ -73,15 +81,16 @@ databricks apps deploy <nome-do-app> --source-code-path /Workspace/Users/<seu-em
 - Delete com `confirm()` no client-side + `ON DELETE CASCADE` no schema
 - Dark UI custom (sem framework CSS externo)
 
-## Rascunho da reflexão (personalize com sua experiência real)
-- **Parte mais difícil:** a rotação de token OAuth — diferente de uma connection
-  string estática, cada nova conexão do pool precisa chamar
-  `generate_database_credential()` porque o token expira em 60 min. Isso muda o
-  padrão de connection pooling em relação ao que eu uso com Oracle no DW.
-- **Lakebase vs tabela analítica tradicional:** o meu DW é otimizado para leitura
-  em lote e MERGE incremental por watermark, com modelagem dimensional (fato/dimensão,
-  SK, SCD2). Lakebase é Postgres OLTP de verdade — CRUD linha a linha, FK real,
-  transação ACID por request, sem necessidade de reprocessar um DAG inteiro para
-  refletir uma mudança. São dois motores para dois propósitos: operacional vs analítico.
-- **Próxima feature:** autenticação real por usuário (hoje `created_by`/`author` são
-  campos livres) e paginação na listagem de tickets.
+## Reflexão
+
+O mais difícil foi debugar a conexão OAuth com o Lakebase. O erro era sempre a
+mesma mensagem genérica não importava o que estivesse errado (host errado,
+nome de endpoint incorreto, role faltando, erro de digitação no client id),
+então tive que checar cada peça uma por uma até achar o problema. É bem
+diferente do que faço no dia a dia com o DW em Oracle, que é batch load e
+SCD2 com consistência eventual — Lakebase é Postgres de verdade, com
+escrita transacional instantânea e foreign keys reais, construído pra uma
+aplicação que lê e escreve linha a linha, não pra queries analíticas sobre
+milhões de registros. A próxima coisa que eu adicionaria é login de verdade
+em vez de campos de nome livre, e paginação assim que a lista de tickets
+crescer.
