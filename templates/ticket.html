@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Ticket #{{ ticket.ticket_id }}{% endblock %}
+
+{% block header_extra %}
+  <a class="back" href="{{ url_for('index') }}">&larr; voltar</a>
+{% endblock %}
+
+{% block content %}
+
+  <div class="panel">
+    <div class="status-bar">
+      <span class="badge {{ ticket.status }}">{{ ticket.status }}</span>
+      <span class="badge {{ ticket.priority }}">{{ ticket.priority }}</span>
+      {% if ticket.category %}<span class="muted">{{ ticket.category }}</span>{% endif %}
+    </div>
+    <h2 style="text-transform:none; color:var(--text); font-size:17px; letter-spacing:0;">
+      #{{ ticket.ticket_id }} — {{ ticket.title }}
+    </h2>
+    <p class="muted" style="margin:4px 0 16px;">
+      Criado por {{ ticket.created_by }} em {{ ticket.created_at.strftime('%d/%m/%Y %H:%M') }}
+    </p>
+
+    <div class="grid">
+      <form method="post" action="{{ url_for('update_status_route', ticket_id=ticket.ticket_id) }}">
+        <label for="status">Atualizar status</label>
+        <div style="display:flex; gap:8px;">
+          <select id="status" name="status">
+            {% for s in statuses %}
+              <option value="{{ s }}" {% if s == ticket.status %}selected{% endif %}>{{ s }}</option>
+            {% endfor %}
+          </select>
+          <button type="submit">Salvar</button>
+        </div>
+      </form>
+
+      <form method="post" action="{{ url_for('delete_ticket_route', ticket_id=ticket.ticket_id) }}"
+            onsubmit="return confirm('Excluir o ticket #{{ ticket.ticket_id }} e todas as mensagens? Ação irreversível.');">
+        <label>&nbsp;</label>
+        <button type="submit" class="danger">Excluir ticket</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Mensagens ({{ messages|length }})</h2>
+    {% for m in messages %}
+      <div class="msg">
+        <div class="meta"><strong>{{ m.author }}</strong> — {{ m.created_at.strftime('%d/%m/%Y %H:%M') }}</div>
+        <div>{{ m.message_text }}</div>
+      </div>
+    {% else %}
+      <p class="muted">Nenhuma mensagem ainda.</p>
+    {% endfor %}
+
+    <form method="post" action="{{ url_for('add_message_route', ticket_id=ticket.ticket_id) }}" style="margin-top:16px;">
+      <div class="grid">
+        <div class="field">
+          <label for="author">Autor</label>
+          <input type="text" id="author" name="author" required>
+        </div>
+      </div>
+      <div class="field">
+        <label for="message_text">Mensagem</label>
+        <textarea id="message_text" name="message_text" required></textarea>
+      </div>
+      <button type="submit">Adicionar mensagem</button>
+    </form>
+  </div>
+
+{% endblock %}

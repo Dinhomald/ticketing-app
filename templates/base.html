@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Support Tickets{% endblock %}</title>
+  <style>
+    :root {
+      --bg: #0f1115; --panel: #171a21; --border: #262b36;
+      --text: #e6e8ec; --muted: #8b93a3; --accent: #5b8def;
+      --open: #e0574f; --in_progress: #d9a441; --resolved: #3fb87f;
+      --low: #6c7789; --medium: #d9a441; --high: #e0574f;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; background: var(--bg); color: var(--text);
+      font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      font-size: 14px; line-height: 1.5;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    .wrap { max-width: 960px; margin: 0 auto; padding: 24px 20px 60px; }
+    header.top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 20px; }
+    header.top h1 { font-size: 18px; margin: 0; }
+    header.top a.back { font-size: 13px; color: var(--muted); }
+
+    .stats { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
+    .stat { background: var(--panel); border: 1px solid var(--border); border-radius: 8px;
+            padding: 10px 14px; min-width: 90px; }
+    .stat .n { font-size: 20px; font-weight: 700; }
+    .stat .l { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+
+    .flash { padding: 10px 14px; border-radius: 6px; margin-bottom: 14px; font-size: 13px; }
+    .flash.success { background: #12291f; color: #6fd6a3; border: 1px solid #1f4a34; }
+    .flash.error { background: #2c1717; color: #f19891; border: 1px solid #5c2b26; }
+
+    .panel { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 18px; margin-bottom: 18px; }
+    .panel h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin: 0 0 14px; }
+
+    .filters { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+    .filters a { padding: 5px 10px; border: 1px solid var(--border); border-radius: 999px; font-size: 12px; color: var(--muted); }
+    .filters a.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+    table { width: 100%; border-collapse: collapse; }
+    th { text-align: left; font-size: 11px; text-transform: uppercase; color: var(--muted);
+         border-bottom: 1px solid var(--border); padding: 8px 10px; }
+    td { padding: 10px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    tr:hover td { background: #1c2029; }
+    td.title a { color: var(--text); font-weight: 500; }
+    td.muted, .muted { color: var(--muted); }
+
+    .badge { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 600; }
+    .badge.open { background: rgba(224,87,79,.15); color: var(--open); }
+    .badge.in_progress { background: rgba(217,164,65,.15); color: var(--in_progress); }
+    .badge.resolved { background: rgba(63,184,127,.15); color: var(--resolved); }
+    .badge.low { background: rgba(108,119,137,.2); color: #aeb6c4; }
+    .badge.medium { background: rgba(217,164,65,.15); color: var(--medium); }
+    .badge.high { background: rgba(224,87,79,.15); color: var(--high); }
+
+    form.inline { display: inline; }
+    label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+    input[type=text], textarea, select {
+      width: 100%; background: #0f1115; border: 1px solid var(--border); color: var(--text);
+      border-radius: 6px; padding: 8px 10px; font-size: 13px; font-family: inherit;
+    }
+    textarea { resize: vertical; min-height: 60px; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .field { margin-bottom: 12px; }
+    button {
+      background: var(--accent); color: #fff; border: none; border-radius: 6px;
+      padding: 9px 16px; font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    button.danger { background: var(--open); }
+    button.ghost { background: transparent; border: 1px solid var(--border); color: var(--muted); }
+
+    .msg { border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; margin-bottom: 8px; background: #0f1115; }
+    .msg .meta { font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+    .msg .meta strong { color: var(--text); }
+
+    .status-bar { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="top">
+      <h1>🎫 Support Tickets</h1>
+      {% block header_extra %}{% endblock %}
+    </header>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, msg in messages %}
+        <div class="flash {{ category }}">{{ msg }}</div>
+      {% endfor %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+  </div>
+</body>
+</html>

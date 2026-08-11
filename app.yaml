@@ -1,0 +1,17 @@
+command: ['flask', '--app', 'app.py', 'run', '--host', '0.0.0.0', '--port', '8000']
+
+env:
+  - name: PGHOST
+    value: '<seu-endpoint-hostname>'          # ex: ep-xyz.database.us-west-2.dev.databricks.com
+  - name: PGDATABASE
+    value: 'databricks_postgres'
+  - name: PGUSER
+    value: '<DATABRICKS_CLIENT_ID>'            # aba Environment do App
+  - name: PGPORT
+    value: '5432'
+  - name: PGSSLMODE
+    value: 'require'
+  - name: ENDPOINT_NAME
+    value: 'projects/<project-id>/branches/<branch-id>/endpoints/<endpoint-id>'
+  - name: FLASK_SECRET_KEY
+    value: '<gere-um-valor-aleatorio>'
